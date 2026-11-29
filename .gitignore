@@ -1,0 +1,6 @@
+# 옵시디언이 열 때마다 바꾸는 작업 상태 파일 — 설정(app.json · 플러그인 · 단축키)은 커밋한다
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+.DS_Store
