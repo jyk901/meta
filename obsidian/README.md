@@ -5,7 +5,8 @@ Claude(Claude Code 터미널 또는 Claude Desktop)가 내 Obsidian 볼트의 �
 
 ```
 obsidian/
-├── setup.sh                      # 볼트에 키트 설치
+├── setup.sh                      # 볼트에 키트 설치 (macOS/Linux/Git Bash)
+├── setup.ps1                     # 볼트에 키트 설치 (Windows PowerShell)
 ├── vault-template/               # 볼트에 들어갈 파일들
 │   ├── CLAUDE.md                 # Claude가 볼트에서 지킬 규칙
 │   ├── .claude/settings.json     # 권한(.obsidian 수정 금지, rm 금지 등)
@@ -25,7 +26,14 @@ obsidian/
 bash obsidian/setup.sh ~/Documents/MyVault
 ```
 
+Windows PowerShell에서는:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\meta\obsidian\setup.ps1 "$HOME\Documents\MyVault"
+```
+
 이미 있는 파일은 건드리지 않고 없는 파일만 복사합니다. 그 다음 Obsidian에서 **Open folder as vault**로 그 폴더를 엽니다.
+Windows에서 `python3` 명령이 없으면 `python`으로 바꿔 실행하면 됩니다.
 
 ## 2. 사용 방법 A — Claude Code를 볼트 폴더에서 실행 (가장 간단, 권장)
 

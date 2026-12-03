@@ -34,6 +34,7 @@ Claude는 이 파일의 규칙에 따라 노트를 읽고, 만들고, 고칩니�
 
 ## 도구
 볼트 안의 `scripts/vault.py`는 표준 라이브러리만 쓰는 보조 CLI다. Obsidian이 꺼져 있어도 동작한다.
+`python3`가 없는 Windows에서는 `python3` 대신 `python`으로 실행한다.
 - `python3 scripts/vault.py search "<검색어>"`      : 본문·제목 검색
 - `python3 scripts/vault.py backlinks "<노트 제목>"` : 해당 노트를 가리키는 노트 목록
 - `python3 scripts/vault.py orphans`                 : 들어오는 링크가 없는 노트
