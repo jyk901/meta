@@ -349,6 +349,7 @@
     </article>
     <div class="story-actions">
       <button type="button" class="ghost" id="edit-btn">답변 고치기</button>
+      <button type="button" class="ghost" id="copy-btn">글 복사하기</button>
       <button type="button" class="ghost" id="print-btn">인쇄 / 저장</button>
       <button type="button" class="ghost" id="restart-btn">처음부터 다시</button>
     </div>
@@ -469,7 +470,7 @@
     return rec;
   }
   const ERR_MSG = {
-    'not-allowed': '마이크 사용이 허용되지 않았어요. 브라우저 설정에서 마이크를 허용해 주세요.',
+    'not-allowed': '이 화면에서는 마이크를 쓸 수 없어요. 아래에 글로 적어 주세요.',
     'service-not-allowed': '이 브라우저에서는 음성 인식을 쓸 수 없어요. 글로 적어 주세요.',
     'no-speech': '소리가 들리지 않았어요. 다시 한 번 눌러서 말씀해 주세요.',
     'audio-capture': '마이크를 찾지 못했어요. 글로 적어 주세요.',
@@ -612,9 +613,43 @@
     $('story-foot').textContent = `${who}의 목소리로, ${today}에 기록하다.`;
   }
   $('edit-btn').addEventListener('click', () => { state.index = 0; renderQuestion(); show('question'); });
+  // 다른 화면 안(아티팩트 뷰어 등)에 끼워져 있으면 인쇄가 막히므로 버튼을 감춘다.
+  const embedded = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
+  $('print-btn').hidden = embedded;
   $('print-btn').addEventListener('click', () => window.print());
+
+  // 글 복사: 소제목과 본문을 평문으로 만들어 붙여넣기 좋게.
+  $('copy-btn').addEventListener('click', async () => {
+    const btn = $('copy-btn');
+    const parts = [$('story-title').textContent, '', $('story-intro').textContent, ''];
+    $('story-body').querySelectorAll('h3, p').forEach((el) => {
+      if (el.tagName === 'H3') parts.push('', '[' + el.textContent + ']');
+      else parts.push(el.textContent);
+    });
+    parts.push('', $('story-foot').textContent);
+    const text = parts.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '복사했어요 ✓';
+    } catch (_) {
+      // 복사가 막힌 환경: 글 전체를 선택해 두어 길게 눌러 복사할 수 있게 한다.
+      const range = document.createRange(); range.selectNodeContents($('paper'));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      btn.textContent = '글을 선택했어요. 길게 눌러 복사하세요';
+    }
+    setTimeout(() => { btn.textContent = '글 복사하기'; }, 2500);
+  });
+
+  // 처음부터 다시: 브라우저 확인창 대신 한 번 더 눌러 확인한다.
+  let restartArmed = null;
   $('restart-btn').addEventListener('click', () => {
-    if (!confirm('처음 화면으로 돌아갈까요? 지금까지 말씀하신 내용은 지워져요.')) return;
+    const btn = $('restart-btn');
+    if (!restartArmed) {
+      btn.textContent = '정말요? 한 번 더 누르면 지워져요';
+      restartArmed = setTimeout(() => { restartArmed = null; btn.textContent = '처음부터 다시'; }, 4000);
+      return;
+    }
+    clearTimeout(restartArmed); restartArmed = null; btn.textContent = '처음부터 다시';
     state.answers = []; state.index = 0;
     $('name').value = '';
     resetTheme(false);
